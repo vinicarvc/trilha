@@ -1,5 +1,6 @@
-import { diaCurto, ETAPAS, naEtapaDesde, type Vaga } from "@/lib/vagas";
+import { diaCurto, ETAPAS, naEtapaDesde, pedeRetorno, type Vaga } from "@/lib/vagas";
 import { Cena } from "./arte/cenas";
+import { Lembrete } from "./lembrete";
 import { NOMES } from "./nomes";
 import { SeletorEtapa } from "./seletor-etapa";
 
@@ -21,6 +22,7 @@ export function Quadro({ vagas, agora, recente }: { vagas: Vaga[]; agora: Date; 
                 <li key={vaga.id} className={`vaga ${vaga.id === recente ? "vaga-recente" : ""}`}>
                   <p className="text-lg font-semibold leading-tight">{vaga.empresa}</p>
                   <p>{vaga.cargo}</p>
+                  {pedeRetorno(vaga, agora) && <Lembrete id={vaga.id} empresa={vaga.empresa} />}
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm text-suave">
                       Desde <time dateTime={naEtapaDesde(vaga)}>{diaCurto(naEtapaDesde(vaga), agora)}</time>

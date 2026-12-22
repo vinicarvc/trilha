@@ -7,6 +7,8 @@ export type Vaga = {
   cargo: string;
   etapa: Etapa;
   historico: { etapa: Etapa; em: string }[];
+  /** Último retorno dado pela pessoa. Ausente até o primeiro. */
+  retornoEm?: string;
 };
 
 export function criarVaga(empresa: string, cargo: string, agora = new Date()): Vaga {
@@ -52,6 +54,19 @@ export function resumir(vagas: Vaga[]) {
 
 export function naEtapaDesde(vaga: Vaga): string {
   return vaga.historico[vaga.historico.length - 1].em;
+}
+
+const PRAZO_DE_RETORNO = 7 * 24 * 60 * 60 * 1000;
+
+/** Parada há 7 dias, contados da última mudança de etapa ou do último retorno. */
+export function pedeRetorno(vaga: Vaga, agora: Date): boolean {
+  if (vaga.etapa !== "enviado" && vaga.etapa !== "entrevista") return false;
+  const ultimoSinal = Math.max(Date.parse(naEtapaDesde(vaga)), vaga.retornoEm ? Date.parse(vaga.retornoEm) : 0);
+  return agora.getTime() - ultimoSinal >= PRAZO_DE_RETORNO;
+}
+
+export function registrarRetorno(vaga: Vaga, agora = new Date()): Vaga {
+  return { ...vaga, retornoEm: agora.toISOString() };
 }
 
 /** "21 de dez.", com o ano quando não é o atual. */
