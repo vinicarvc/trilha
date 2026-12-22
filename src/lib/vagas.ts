@@ -66,3 +66,26 @@ export function mudouAgora(vagas: Vaga[], agora: Date, janela = 2000): string | 
   const ultima = vagas.reduce<Vaga | null>((a, b) => (a && naEtapaDesde(a) > naEtapaDesde(b) ? a : b), null);
   return ultima && agora.getTime() - Date.parse(naEtapaDesde(ultima)) < janela ? ultima.id : null;
 }
+
+/**
+ * Um azulejo por candidatura enquanto cabem; acima disso, a proporção de cada etapa.
+ * Etapa com alguma candidatura sempre aparece.
+ */
+export function mosaico(porEtapa: Record<Etapa, number>, casas = 24): (Etapa | null)[] {
+  const total = ETAPAS.reduce((soma, e) => soma + porEtapa[e], 0);
+  if (total <= casas) {
+    const cheias: (Etapa | null)[] = ETAPAS.flatMap((e) => Array<Etapa>(porEtapa[e]).fill(e));
+    return cheias.concat(Array(casas - total).fill(null));
+  }
+  const ideal = (e: Etapa) => (porEtapa[e] / total) * casas;
+  const cota = { ...porEtapa };
+  for (const e of ETAPAS) cota[e] = porEtapa[e] && Math.max(1, Math.round(ideal(e)));
+  for (let sobra; (sobra = casas - ETAPAS.reduce((soma, e) => soma + cota[e], 0)) !== 0; ) {
+    // Ajusta uma casa por vez na etapa mais distante da proporção exata.
+    const passo = Math.sign(sobra);
+    const candidatas = ETAPAS.filter((e) => cota[e] > (passo < 0 ? 1 : 0));
+    const alvo = candidatas.reduce((a, b) => (passo * (ideal(b) - cota[b]) > passo * (ideal(a) - cota[a]) ? b : a));
+    cota[alvo] += passo;
+  }
+  return ETAPAS.flatMap((e) => Array<Etapa>(cota[e]).fill(e));
+}

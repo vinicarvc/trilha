@@ -18,6 +18,7 @@ export function SeletorEtapa({ vaga }: { vaga: Vaga }) {
     campo.current?.focus({ preventScroll: true });
   }, [vaga.id]);
   return (
+    <span className="seletor">
     <select
       ref={campo}
       aria-label={`Etapa de ${vaga.empresa}`}
@@ -31,9 +32,10 @@ export function SeletorEtapa({ vaga }: { vaga: Vaga }) {
           await mover(vaga.id, destino);
         });
       }}
-      className="seletor"
     >
       {ETAPAS.map((e) => <option key={e} value={e}>{NOMES[e]}</option>)}
     </select>
+      <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.500 1.500 6 6l4.500-4.500" /></svg>
+    </span>
   );
 }

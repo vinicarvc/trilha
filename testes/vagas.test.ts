@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { criarVaga, diaCurto, moverVaga, mudouAgora, naEtapaDesde, resumir, taxaDeEntrevista } from "../src/lib/vagas.ts";
+import { criarVaga, diaCurto, mosaico, moverVaga, mudouAgora, naEtapaDesde, resumir, taxaDeEntrevista } from "../src/lib/vagas.ts";
 import { alterarVagas, lerVagas } from "../src/lib/armazenamento.ts";
 
 const nova = () => criarVaga("Acme", "Dev");
@@ -65,6 +65,21 @@ test("destaca a última vaga que mudou, e só por um instante", () => {
   assert.equal(mudouAgora([b, a], new Date("2026-12-21T12:00:01.500Z")), b.id);
   assert.equal(mudouAgora([a, b], new Date("2026-12-21T12:00:10Z")), null);
   assert.equal(mudouAgora([], new Date()), null);
+});
+
+test("o mosaico tem um azulejo por candidatura e sobra vidro vazio", () => {
+  const casas = mosaico({ enviado: 2, entrevista: 1, proposta: 0, recusado: 1 });
+  assert.equal(casas.length, 24);
+  assert.deepEqual(casas.slice(0, 5), ["enviado", "enviado", "entrevista", "recusado", null]);
+});
+
+test("com muitas candidaturas, o mosaico vira proporção e ninguém some", () => {
+  const conta = (casas: (string | null)[], etapa: string) => casas.filter((c) => c === etapa).length;
+  const metade = mosaico({ enviado: 100, entrevista: 50, proposta: 0, recusado: 50 });
+  assert.deepEqual([conta(metade, "enviado"), conta(metade, "entrevista"), conta(metade, "recusado")], [12, 6, 6]);
+  const extremo = mosaico({ enviado: 997, entrevista: 1, proposta: 1, recusado: 1 });
+  assert.equal(extremo.length, 24);
+  assert.deepEqual([conta(extremo, "enviado"), conta(extremo, "proposta")], [21, 1]);
 });
 
 test("gravações simultâneas não se perdem", async () => {

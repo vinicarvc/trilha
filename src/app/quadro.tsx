@@ -9,11 +9,14 @@ export function Quadro({ vagas, agora, recente }: { vagas: Vaga[]; agora: Date; 
       {ETAPAS.map((etapa) => {
         const daqui = vagas.filter((v) => v.etapa === etapa);
         return (
-          <section key={etapa} aria-labelledby={`etapa-${etapa}`} className="etapa">
-            <Cena etapa={etapa} />
-            <h2 id={`etapa-${etapa}`} className="titulo px-5 text-2xl">{NOMES[etapa]}</h2>
-            {daqui.length === 0 && <p className="px-5 pb-5 pt-1 text-suave">Nenhuma nesta etapa.</p>}
-            <ul className="px-5">
+          <section key={etapa} aria-labelledby={`etapa-${etapa}`} className={`etapa etapa-${etapa}`}>
+            <Cena etapa={etapa} quantidade={daqui.length} />
+            <h3 id={`etapa-${etapa}`} className="titulo px-4 pt-4 text-2xl">
+              {NOMES[etapa]}
+              <span className="sr-only">, {daqui.length} {daqui.length === 1 ? "candidatura" : "candidaturas"}</span>
+            </h3>
+            {daqui.length === 0 && <p className="px-4 pb-4 pt-1 text-suave">Nenhuma nesta etapa.</p>}
+            <ul className="px-4">
               {daqui.map((vaga) => (
                 <li key={vaga.id} className={`vaga ${vaga.id === recente ? "vaga-recente" : ""}`}>
                   <p className="text-lg font-semibold leading-tight">{vaga.empresa}</p>

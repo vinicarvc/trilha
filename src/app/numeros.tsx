@@ -1,8 +1,5 @@
-import { ETAPAS, type Resumo } from "@/lib/vagas";
+import { ETAPAS, mosaico, type Resumo } from "@/lib/vagas";
 import { NOMES } from "./nomes";
-
-/** Acima disso, a divisão por candidatura cobriria a cor do trecho. */
-const MAX_DIVISOES = 24;
 
 export function Numeros({ resumo }: { resumo: Resumo }) {
   if (resumo.total === 0) {
@@ -27,17 +24,9 @@ export function Numeros({ resumo }: { resumo: Resumo }) {
           </div>
         ))}
       </dl>
-      <div className="barra" aria-hidden="true">
-        {ETAPAS.filter((e) => resumo.porEtapa[e] > 0).map((e) => (
-          <span
-            key={e}
-            data-testid={`trecho-${e}`}
-            className={`trecho cor-${e}`}
-            style={{
-              flexGrow: resumo.porEtapa[e],
-              backgroundSize: `${resumo.total > MAX_DIVISOES ? 0 : 100 / resumo.porEtapa[e]}% 100%, auto`,
-            }}
-          />
+      <div className="mosaico" aria-hidden="true">
+        {mosaico(resumo.porEtapa).map((e, i) => (
+          <i key={i} data-etapa={e ?? "vazio"} className={`azulejo ${e ? `cor-${e}` : ""}`} />
         ))}
       </div>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">

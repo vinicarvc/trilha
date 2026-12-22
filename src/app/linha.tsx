@@ -8,9 +8,6 @@ const ESTACOES: Parada[] = ["enviado", "entrevista", "proposta"];
 export function Linha({ parada }: { parada: Parada | null }) {
   return (
     <div className="linha" data-testid="trem" data-parada={parada ?? "partida"}>
-      <p className="sr-only">
-        {parada ? `Sua candidatura mais adiantada está em ${NOMES[parada].toLowerCase()}.` : "Nenhuma candidatura em andamento."}
-      </p>
       <Colinas />
       {ESTACOES.map((e) => (
         <span key={e} aria-hidden="true" className={`placa placa-${e}`} data-ativa={e === parada}>
@@ -20,5 +17,13 @@ export function Linha({ parada }: { parada: Parada | null }) {
       <div className="percurso"><Trem /></div>
       <Viaduto />
     </div>
+  );
+}
+
+export function Legenda({ parada }: { parada: Parada | null }) {
+  return (
+    <p className="legenda">
+      {parada ? <>Sua candidatura mais adiantada está em <strong>{NOMES[parada].toLowerCase()}</strong>.</> : "Nenhuma candidatura em andamento."}
+    </p>
   );
 }

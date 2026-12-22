@@ -74,8 +74,9 @@ test("quadro cheio, no computador e no celular", async ({ page }) => {
   await expect(page.getByTestId("total")).toHaveText("5");
   await expect(page.getByTestId("andamento")).toHaveText("4");
   await tremChegouEm(page, "Proposta");
-  const largura = async (e: string) => (await page.getByTestId(`trecho-${e}`).boundingBox())!.width;
-  expect(await largura("enviado") / await largura("entrevista")).toBeCloseTo(2, 1);
+  await expect(page.locator('.azulejo[data-etapa="enviado"]')).toHaveCount(2);
+  await expect(page.locator('.azulejo[data-etapa="vazio"]')).toHaveCount(19);
+  await expect(page.getByText("Sua candidatura mais adiantada está em proposta.")).toBeVisible();
   await page.mouse.click(5, 5); // tira o foco antes do print
   await foto(page, "candidaturas");
   await page.emulateMedia({ colorScheme: "dark" });

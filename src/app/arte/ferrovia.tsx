@@ -36,6 +36,21 @@ export function Trem() {
   );
 }
 
+/** O mascote: a frente da locomotiva, com faróis no lugar dos olhos. */
+export function Mascote() {
+  return (
+    <svg viewBox="0 0 48 48" width="44" height="44" className="mascote" aria-hidden="true">
+      <g stroke="var(--tinta-fixa)" strokeWidth="2.500" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M19 12V5h-3V2h16v3h-3v7z" fill="var(--tinta-fixa)" />
+        <circle cx="24" cy="26" r="16" fill="var(--sinal)" />
+        <circle cx="24" cy="26" r="11.500" fill="#fff" />
+        <path d="M20.500 22v3M27.500 22v3M19 29q5 5 10 0" fill="none" />
+        <path d="M9 41h30l4 5H5z" fill="var(--latao)" />
+      </g>
+    </svg>
+  );
+}
+
 /** Um arco repetido por toda a largura, em traço de gravura. */
 export function Viaduto() {
   return (
