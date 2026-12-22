@@ -1,0 +1,35 @@
+{
+  "name": "trilha",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1",
+    "lint": "eslint",
+    "test": "node --test testes/*.test.*",
+    "e2e": "playwright test",
+    "verificar": "node scripts/verificar.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  },
+  "license": "MIT",
+  "description": "Controle de candidaturas, usado para demonstrar um fluxo de PR conduzido por agentes",
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,43 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run verificar
+  evidencia:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Usa os scripts da main, para o PR não poder afrouxar a própria checagem.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+      - name: Exigir evidência
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_DESCRICAO: ${{ github.event.pull_request.body }}
+          PR_NUMERO: ${{ github.event.pull_request.number }}
+        run: |
+          PR_ARQUIVOS="$(gh pr diff "$PR_NUMERO" --name-only)"
+          export PR_ARQUIVOS
+          echo "Risco: $(echo "$PR_ARQUIVOS" | node scripts/risco.mjs)" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/evidencia.mjs
