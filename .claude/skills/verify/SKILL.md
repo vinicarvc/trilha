@@ -19,11 +19,11 @@ Cada jornada é um arquivo em `e2e/`, listado em [features/README.md](features/R
 
 ## Evidência
 
-`ISSUE=<n> npm run e2e` grava `evidencias/<n>/depois-<nome>.png`; com `FASE=antes`, o print de antes. Vale como prova:
+`ISSUE=<n> npm run e2e` grava `evidencias/<n>/depois-<nome>.png`; com `FASE=antes`, o print de antes. Cada controle novo ou alterado (campo, botão, seletor) ganha também um `fotoDePerto` na jornada, que o amplia 4 vezes. Vale como prova:
 
 - o caminho real do usuário, com a ação e o estado que resulta dela;
 - o dado gravado: a jornada recarrega a página e confere de novo;
-- o print aberto e olhado, além do teste verde.
+- o print aberto e olhado, além do teste verde; no de perto, confira alinhamento, respiro nas bordas e texto cortado.
 
 ## Limpar
 
