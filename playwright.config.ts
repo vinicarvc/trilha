@@ -20,6 +20,6 @@ export default defineConfig({
     command: `npx next start -H 127.0.0.1 -p ${porta}`,
     url: `http://127.0.0.1:${porta}`,
     reuseExistingServer: false,
-    env: { TRILHA_DADOS: process.env.TRILHA_E2E_DADOS },
+    env: { TRILHA_DADOS: process.env.TRILHA_E2E_DADOS! },
   },
 });
