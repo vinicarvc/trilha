@@ -3,6 +3,7 @@
 import { useOptimistic, useTransition } from "react";
 import { ETAPAS, type Vaga } from "@/lib/vagas";
 import { mover } from "./acoes";
+import { NOMES } from "./nomes";
 
 export function SeletorEtapa({ vaga }: { vaga: Vaga }) {
   const [etapa, mostrar] = useOptimistic<string>(vaga.etapa);
@@ -19,9 +20,9 @@ export function SeletorEtapa({ vaga }: { vaga: Vaga }) {
           await mover(vaga.id, destino);
         });
       }}
-      className="rounded border border-current/25 bg-background px-2 py-1"
+      className="seletor"
     >
-      {ETAPAS.map((e) => <option key={e}>{e}</option>)}
+      {ETAPAS.map((e) => <option key={e} value={e}>{NOMES[e]}</option>)}
     </select>
   );
 }

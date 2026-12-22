@@ -2,24 +2,323 @@
 
 :root {
   color-scheme: light dark;
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  --tinta: #1b2430;
+  --suave: #56637a;
+  --papel: #f4f7fb;
+  --quadricula: #dde6f1;
+  --cartao: #ffffff;
+  --fio: #dbe3ee;
+  --sinal: #d8432f;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --ceu: linear-gradient(#1a4bb0, #2f6fd6 55%, #7db4f2);
+  --brilho-nuvens: none;
+  --pedra: #ece4d8;
+  --sombra-pedra: #9c8371;
+  --tinta-pedra: #5b4030;
+  --vagao: #2f4c86;
+  --janela: #ffe2a0;
+  --latao: #f2b544;
+  --fumaca: #7f90ad;
+  --colina-longe: #6fae84;
+  --grama: #4c9a5d;
+  --tufo: #347a47;
+  --calcada: #d5dbe5;
+  --asfalto: #a8b1c0;
+  --tinta-arte: #1b2430;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --tinta: #e9eef8;
+    --suave: #a5b1c8;
+    --papel: #161d30;
+    --quadricula: #202a42;
+    --cartao: #1f2840;
+    --fio: #35415f;
+
+    --ceu: linear-gradient(#141b45, #3b3673 50%, #a4597a 80%, #e08a62);
+    --brilho-nuvens: brightness(0.58) hue-rotate(48deg) saturate(1.1);
+    --pedra: #8d7f86;
+    --sombra-pedra: #4a3e4c;
+    --tinta-pedra: #2a2030;
+    --vagao: #22356a;
+    --fumaca: #d9c3d2;
+    --colina-longe: #3a4a63;
+    --grama: #2c5a48;
+    --tufo: #1f4437;
+    --calcada: #77819a;
+    --asfalto: #525c75;
+    --tinta-arte: #10162a;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, sans-serif;
+@theme inline {
+  --font-sans: var(--fonte);
+  --color-suave: var(--suave);
+}
+
+@layer base {
+  body {
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: var(--fonte), sans-serif;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--latao);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .titulo {
+    font-stretch: 118%;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .conteudo {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  /* Céu */
+
+  .ceu {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--ceu);
+    color: #fff;
+  }
+
+  .ceu::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 60px;
+    z-index: -1;
+    background: url("/nuvens.png") right bottom / 1920px 690px repeat-x;
+    image-rendering: pixelated;
+    filter: var(--brilho-nuvens);
+  }
+
+  .campo {
+    flex: 1 1 11rem;
+    min-width: 0;
+    border-radius: 0.5rem;
+    background: #fff;
+    padding: 0.7rem 0.9rem;
+    color: #1b2430;
+  }
+
+  .campo::placeholder {
+    color: #56637a;
+  }
+
+  .botao {
+    border-radius: 0.5rem;
+    background: #c5341f;
+    padding: 0.7rem 1.25rem;
+    font-weight: 600;
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .botao:active {
+    transform: scale(0.97);
+  }
+
+  .botao:disabled {
+    opacity: 0.7;
+  }
+
+  .vidro {
+    display: grid;
+    gap: 1.25rem;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: 1.25rem;
+    background: rgb(14 38 96 / 0.62);
+    padding: 1.5rem;
+    backdrop-filter: blur(14px);
+  }
+
+  .barra {
+    display: flex;
+    gap: 3px;
+    height: 3.25rem;
+  }
+
+  /* Uma divisão por candidatura, com brilho de vidro por cima. */
+  .trecho {
+    min-width: 6px;
+    flex-basis: 0;
+    border-radius: 0.4rem;
+    background-image:
+      linear-gradient(90deg, transparent calc(100% - 2px), rgb(14 38 96 / 0.55) 0),
+      linear-gradient(rgb(255 255 255 / 0.5), transparent 45%, rgb(0 0 0 / 0.14));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+  }
+
+  .ponto {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 0.2rem;
+  }
+
+  .cor-enviado { background-color: #a9ccff; }
+  .cor-entrevista { background-color: #f6b93f; }
+  .cor-proposta { background-color: #4cc27a; }
+  .cor-recusado { background-color: #e8705d; }
+
+  /* Ferrovia */
+
+  .linha {
+    --trem: 236px;
+    --placa: 222px;
+    position: relative;
+    height: 290px;
+  }
+
+  .viaduto {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 130px;
+  }
+
+  .colinas {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 112px;
+  }
+
+  .placa {
+    position: absolute;
+    bottom: var(--placa);
+    translate: -50% 0;
+    border: 2px solid #1b2430;
+    border-radius: 0.3rem;
+    background: #fff;
+    padding: 0.15rem 0.7rem;
+    color: #1b2430;
+    font-weight: 600;
+  }
+
+  .placa::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: calc(50% - 2px);
+    width: 4px;
+    height: calc(var(--placa) - 128px); /* até o tabuleiro */
+    background: #1b2430;
+  }
+
+  .placa[data-ativa="true"] {
+    background: #ffd36b;
+  }
+
+  .placa-enviado { left: 17%; }
+  .placa-entrevista { left: 50%; }
+  .placa-proposta { left: 83%; }
+
+  /* O percurso tem a largura da linha, então a porcentagem anda sobre ela. */
+  .percurso {
+    position: absolute;
+    bottom: 126px;
+    left: 0;
+    width: 100%;
+    transform: translateX(-30%);
+    transition: transform 1400ms var(--ease-in-out);
+  }
+
+  [data-parada="enviado"] .percurso { transform: translateX(17%); }
+  [data-parada="entrevista"] .percurso { transform: translateX(50%); }
+  [data-parada="proposta"] .percurso { transform: translateX(83%); }
+
+  @starting-style {
+    [data-parada] .percurso { transform: translateX(-30%); }
+  }
+
+  .trem-desenho {
+    width: var(--trem);
+    margin-left: calc(var(--trem) / -2);
+  }
+
+  #fumaca circle { fill: var(--fumaca); }
+
+  /* Quadro */
+
+  .papel {
+    background:
+      linear-gradient(var(--quadricula) 1px, transparent 1px) 0 -1px / 28px 28px,
+      linear-gradient(90deg, var(--quadricula) 1px, transparent 1px) -1px 0 / 28px 28px,
+      var(--papel);
+  }
+
+  .etapa {
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background: var(--cartao);
+    box-shadow: 0 0 0 1px var(--fio);
+  }
+
+  .cena {
+    width: 100%;
+    height: 170px;
+    margin-bottom: -0.5rem;
+    mask-image: linear-gradient(#000 72%, transparent);
+  }
+
+  .vaga {
+    border-top: 1px solid var(--fio);
+    padding-block: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .vaga:first-child {
+    margin-top: 0.75rem;
+  }
+
+  .vaga-recente {
+    transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  .seletor {
+    border: 1px solid var(--fio);
+    border-radius: 0.5rem;
+    background: var(--papel);
+    padding: 0.35rem 0.5rem;
+    color: var(--tinta);
+  }
+
+  @media (max-width: 40rem) {
+    .linha { --trem: 132px; --placa: 190px; height: 250px; }
+    .placa { padding-inline: 0.45rem; font-size: 0.875rem; }
+    .cena { height: 178px; }
+    .placa-enviado { left: 20%; }
+    .placa-proposta { left: 80%; }
+    [data-parada="enviado"] .percurso { transform: translateX(20%); }
+    [data-parada="proposta"] .percurso { transform: translateX(80%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .percurso { transition: none; }
+
+    .vaga-recente {
+      transition: opacity 240ms var(--ease-out);
+
+      @starting-style { transform: none; }
+    }
+  }
 }

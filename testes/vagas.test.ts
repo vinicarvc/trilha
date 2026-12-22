@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { criarVaga, moverVaga, taxaDeEntrevista } from "../src/lib/vagas.ts";
+import { criarVaga, moverVaga, naEtapaDesde, resumir, taxaDeEntrevista } from "../src/lib/vagas.ts";
 import { alterarVagas, lerVagas } from "../src/lib/armazenamento.ts";
 
 const nova = () => criarVaga("Acme", "Dev");
@@ -29,6 +29,27 @@ test("taxa conta quem passou por entrevista e depois foi recusado", () => {
   const recusada = moverVaga(moverVaga(nova(), "entrevista"), "recusado");
   assert.equal(taxaDeEntrevista([recusada, nova()]), 0.5);
   assert.equal(taxaDeEntrevista([]), 0);
+});
+
+test("o resumo conta por etapa e deixa as recusadas fora do andamento", () => {
+  const r = resumir([nova(), nova(), moverVaga(nova(), "entrevista"), moverVaga(nova(), "recusado")]);
+  assert.equal(r.total, 4);
+  assert.equal(r.emAndamento, 3);
+  assert.deepEqual(r.porEtapa, { enviado: 2, entrevista: 1, proposta: 0, recusado: 1 });
+});
+
+test("o trem para na candidatura ativa mais adiantada", () => {
+  const entrevista = moverVaga(nova(), "entrevista");
+  const proposta = moverVaga(entrevista, "proposta");
+  assert.equal(resumir([proposta, nova()]).parada, "proposta");
+  assert.equal(resumir([moverVaga(proposta, "recusado"), entrevista, nova()]).parada, "entrevista");
+  assert.equal(resumir([moverVaga(nova(), "recusado")]).parada, null);
+  assert.equal(resumir([]).parada, null);
+});
+
+test("sabe desde quando a vaga está na etapa atual", () => {
+  const vaga = criarVaga("Acme", "Dev", new Date("2026-12-01T12:00:00Z"));
+  assert.equal(naEtapaDesde(moverVaga(vaga, "entrevista", new Date("2026-12-10T12:00:00Z"))), "2026-12-10T12:00:00.000Z");
 });
 
 test("gravações simultâneas não se perdem", async () => {

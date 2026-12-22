@@ -32,3 +32,22 @@ export function taxaDeEntrevista(vagas: Vaga[]): number {
   if (vagas.length === 0) return 0;
   return vagas.filter((v) => v.historico.some((h) => h.etapa === "entrevista")).length / vagas.length;
 }
+
+export type Parada = Exclude<Etapa, "recusado">;
+
+export function resumir(vagas: Vaga[]) {
+  const porEtapa: Record<Etapa, number> = { enviado: 0, entrevista: 0, proposta: 0, recusado: 0 };
+  for (const vaga of vagas) porEtapa[vaga.etapa]++;
+  const percurso: Parada[] = ["proposta", "entrevista", "enviado"];
+  return {
+    total: vagas.length,
+    emAndamento: vagas.length - porEtapa.recusado,
+    porEtapa,
+    /** Etapa da candidatura ativa mais adiantada, ou null se não há nenhuma ativa. */
+    parada: percurso.find((etapa) => porEtapa[etapa] > 0) ?? null,
+  };
+}
+
+export function naEtapaDesde(vaga: Vaga): string {
+  return vaga.historico[vaga.historico.length - 1].em;
+}
