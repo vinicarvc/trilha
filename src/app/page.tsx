@@ -1,41 +1,64 @@
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { connection } from "next/server";
 import { lerVagas } from "@/lib/armazenamento";
-import { taxaDeEntrevista } from "@/lib/vagas";
+import { mudouAgora, resumir } from "@/lib/vagas";
+import { Mascote } from "./arte/ferrovia";
+import { Legenda, Linha } from "./linha";
 import { NovaVaga } from "./nova-vaga";
-import { SeletorEtapa } from "./seletor-etapa";
+import { Numeros } from "./numeros";
+import { Quadro } from "./quadro";
 
-async function Painel() {
+const carregar = cache(async () => {
   await connection();
   const vagas = await lerVagas();
-  return (
-    <>
-      <p>
-        Taxa de entrevista: <strong data-testid="taxa">{Math.round(taxaDeEntrevista(vagas) * 100)}%</strong>
-      </p>
-      {vagas.length === 0 && <p className="opacity-70">Nenhuma candidatura ainda. Adicione a primeira acima.</p>}
-      <ul className="divide-y divide-current/15">
-        {vagas.map((vaga) => (
-          <li key={vaga.id} className="flex items-center justify-between gap-4 py-3">
-            <span className="min-w-0 break-words">
-              <strong>{vaga.empresa}</strong> · {vaga.cargo}
-            </span>
-            <SeletorEtapa vaga={vaga} />
-          </li>
-        ))}
-      </ul>
-    </>
-  );
+  const agora = new Date();
+  // Só a vaga que acabou de mudar entra com animação, não a lista toda.
+  return { vagas, agora, resumo: resumir(vagas), recente: mudouAgora(vagas, agora) };
+});
+
+async function NumerosAtuais() {
+  return <Numeros resumo={(await carregar()).resumo} />;
+}
+
+async function LinhaAtual() {
+  return <Linha parada={(await carregar()).resumo.parada} />;
+}
+
+async function LegendaAtual() {
+  return <Legenda parada={(await carregar()).resumo.parada} />;
+}
+
+async function QuadroAtual() {
+  return <Quadro {...await carregar()} />;
 }
 
 export default function Pagina() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-10">
-      <h1 className="text-3xl font-semibold">Trilha</h1>
-      <NovaVaga />
-      <Suspense fallback={<p className="opacity-70">Carregando candidaturas…</p>}>
-        <Painel />
-      </Suspense>
-    </main>
+    <div className="palco">
+      <header className="quadro">
+        <div className="ceu">
+        <div className="conteudo grid gap-8 pt-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:pt-12">
+          <div>
+            <p className="titulo flex items-center gap-2.5 text-xl"><Mascote />Trilha</p>
+            <h1 className="titulo mt-6 max-w-[14ch] text-[2rem] leading-[1.05] sm:text-5xl lg:mt-10 lg:text-[clamp(2.75rem,4.7vw,3.75rem)]">
+              Onde está cada candidatura
+            </h1>
+            <NovaVaga />
+          </div>
+          <div className="vidro lg:self-end">
+            <Suspense fallback={<p>Carregando candidaturas…</p>}><NumerosAtuais /></Suspense>
+          </div>
+        </div>
+        <Suspense fallback={<div className="linha" />}><LinhaAtual /></Suspense>
+        </div>
+        <Suspense fallback={<p className="legenda">Carregando…</p>}><LegendaAtual /></Suspense>
+      </header>
+      <main className="papel">
+        <h2 className="aba titulo">Etapas</h2>
+        <div className="folha">
+          <Suspense fallback={<p className="text-suave">Carregando etapas…</p>}><QuadroAtual /></Suspense>
+        </div>
+      </main>
+    </div>
   );
 }

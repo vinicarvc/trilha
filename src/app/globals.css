@@ -2,24 +2,443 @@
 
 :root {
   color-scheme: light dark;
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  /* Iguais nos dois temas: ficam sempre sobre branco. */
+  --tinta-fixa: #1b2430;
+  --suave-fixo: #56637a;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --tinta: var(--tinta-fixa);
+  --suave: var(--suave-fixo);
+  --papel: #f4f7fb;
+  --quadricula: #dde6f1;
+  --cartao: #ffffff;
+  --fio: #dbe3ee;
+  --sinal: #d8432f;
+
+  --ceu: linear-gradient(#1a4bb0, #2f6fd6 55%, #7db4f2);
+  --brilho-nuvens: brightness(1);
+  --brilho-fundo: brightness(1);
+  --pedra: #ece4d8;
+  --sombra-pedra: #9c8371;
+  --tinta-pedra: #5b4030;
+  --vagao: #2f4c86;
+  --janela: #ffe2a0;
+  --latao: #f2b544;
+  --fumaca: #7f90ad;
+  --colina-longe: #6fae84;
+  --grama: #4c9a5d;
+  --tufo: #347a47;
+  --calcada: #d5dbe5;
+  --asfalto: #a8b1c0;
+  --tinta-arte: #1b2430;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --tinta: #e9eef8;
+    --suave: #a5b1c8;
+    --papel: #161d30;
+    --quadricula: #202a42;
+    --cartao: #1f2840;
+    --fio: #35415f;
+
+    --ceu: linear-gradient(#141b45, #3b3673 50%, #a4597a 80%, #e08a62);
+    --brilho-nuvens: brightness(0.58) hue-rotate(48deg) saturate(1.1);
+    --brilho-fundo: brightness(0.55);
+    --pedra: #8d7f86;
+    --sombra-pedra: #4a3e4c;
+    --tinta-pedra: #2a2030;
+    --vagao: #22356a;
+    --fumaca: #d9c3d2;
+    --colina-longe: #3a4a63;
+    --grama: #2c5a48;
+    --tufo: #1f4437;
+    --calcada: #77819a;
+    --asfalto: #525c75;
+    --tinta-arte: #10162a;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, sans-serif;
+@theme inline {
+  --font-sans: var(--fonte);
+  --color-suave: var(--suave);
+}
+
+@layer base {
+  body {
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: var(--fonte), sans-serif;
+  }
+
+  :focus-visible {
+    /* Escuro, branco, escuro: aparece sobre o céu, as nuvens e o papel. */
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--tinta-fixa), 0 0 0 7px var(--tinta-fixa);
+  }
+}
+
+@layer components {
+  .titulo {
+    font-stretch: 118%;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .conteudo {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  /* Palco: o mesmo céu, desfocado, em volta do quadro emoldurado. */
+
+  .palco {
+    --margem: clamp(0.6rem, 2vw, 1.75rem);
+    display: grid;
+    gap: var(--margem);
+    padding: var(--margem);
+  }
+
+  .palco::before {
+    content: "";
+    position: fixed;
+    inset: -60px;
+    z-index: -1;
+    background: url("/nuvens.png") center / cover, var(--ceu);
+    filter: blur(34px) var(--brilho-fundo);
+  }
+
+  .quadro {
+    overflow: hidden;
+    border: 5px solid #06080d;
+    border-radius: 1.75rem;
+    background: #06080d;
+  }
+
+  .legenda {
+    padding: 0.8rem 1rem 0.7rem;
+    color: #d7deea;
+    text-align: center;
+    font-size: 0.95rem;
+  }
+
+  .legenda strong { color: #fff; }
+
+  /* Contorno branco de adesivo, para aparecer de dia e de noite. */
+  .mascote {
+    filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff);
+  }
+
+  /* Céu */
+
+  .ceu {
+    border-radius: 1.4rem;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--ceu);
+    color: #fff;
+  }
+
+  .ceu::before {
+    /* Múltiplos de 640 px, para cada ponto do desenho ocupar pixels inteiros. */
+    --nuvens: max(1280px, round(down, 150vw, 640px));
+    content: "";
+    position: absolute;
+    inset: 0 0 60px;
+    z-index: -1;
+    background: url("/nuvens.png") right bottom / var(--nuvens) auto repeat-x;
+    image-rendering: pixelated;
+    filter: var(--brilho-nuvens);
+  }
+
+  .campo {
+    flex: 1 1 9rem;
+    min-width: 0;
+    border-radius: 0.5rem;
+    background: #fff;
+    padding: 0.7rem 0.9rem;
+    color: var(--tinta-fixa);
+  }
+
+  .campo::placeholder {
+    color: var(--suave-fixo);
+  }
+
+  .botao {
+    border-radius: 0.5rem;
+    background: #c5341f;
+    padding: 0.7rem 1.25rem;
+    font-weight: 600;
+  }
+
+  .botao:disabled {
+    opacity: 0.7;
+  }
+
+  .vidro {
+    display: grid;
+    gap: 1.25rem;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: 1.25rem;
+    background: rgb(14 38 96 / 0.72);
+    padding: 1.5rem;
+    backdrop-filter: blur(14px);
+  }
+
+  /* Azulejos de vidro: cor acesa por dentro, borda fosca e halo em volta. */
+  .mosaico {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+  }
+
+  .azulejo {
+    aspect-ratio: 4 / 3;
+    border-radius: 24% / 32%;
+    background-image: radial-gradient(120% 120% at 25% 10%, rgb(255 255 255 / 0.55), transparent 45%, rgb(0 0 0 / 0.16));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3), inset 0 -6px 12px rgb(255 255 255 / 0.18);
+  }
+
+  .azulejo[data-etapa="vazio"] {
+    background-color: rgb(255 255 255 / 0.1);
+    background-image: linear-gradient(150deg, rgb(255 255 255 / 0.18), transparent 60%);
+  }
+
+  .azulejo.cor-enviado { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 0 22px rgb(125 176 255 / 0.55); }
+  .azulejo.cor-entrevista { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 0 22px rgb(243 171 29 / 0.6); }
+  .azulejo.cor-proposta { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 0 22px rgb(53 181 104 / 0.6); }
+  .azulejo.cor-recusado { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 0 22px rgb(226 91 70 / 0.5); }
+
+  .ponto {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 0.2rem;
+  }
+
+  .cor-enviado { background-color: #7db0ff; }
+  .cor-entrevista { background-color: #f3ab1d; }
+  .cor-proposta { background-color: #35b568; }
+  .cor-recusado { background-color: #e25b46; }
+
+  /* Ferrovia */
+
+  .linha {
+    --trem: 236px;
+    --placa: 222px;
+    --enviado: 17%;
+    --entrevista: 50%;
+    --proposta: 83%;
+    position: relative;
+    height: 290px;
+  }
+
+  .viaduto {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 130px;
+  }
+
+  .colinas {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 112px;
+  }
+
+  .placa {
+    position: absolute;
+    bottom: var(--placa);
+    translate: -50% 0;
+    border: 2px solid var(--tinta-fixa);
+    border-radius: 0.3rem;
+    background: #fff;
+    padding: 0.15rem 0.7rem;
+    color: var(--tinta-fixa);
+    font-weight: 600;
+  }
+
+  .placa::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: calc(50% - 2px);
+    width: 4px;
+    height: calc(var(--placa) - 128px); /* até o tabuleiro */
+    background: var(--tinta-fixa);
+  }
+
+  .placa[data-ativa="true"] {
+    background: #ffd36b;
+  }
+
+  .placa-enviado { left: var(--enviado); }
+  .placa-entrevista { left: var(--entrevista); }
+  .placa-proposta { left: var(--proposta); }
+
+  /* O percurso tem a largura da linha, então a porcentagem anda sobre ela. */
+  .percurso {
+    position: absolute;
+    bottom: 126px;
+    left: 0;
+    width: 100%;
+    transform: translateX(-30%);
+    transition: transform 900ms var(--ease-in-out);
+  }
+
+  [data-parada="enviado"] .percurso { transform: translateX(var(--enviado)); }
+  [data-parada="entrevista"] .percurso { transform: translateX(var(--entrevista)); }
+  [data-parada="proposta"] .percurso { transform: translateX(var(--proposta)); }
+
+  @starting-style {
+    [data-parada] .percurso { transform: translateX(-30%); }
+  }
+
+  .trem-desenho {
+    width: var(--trem);
+    margin-left: calc(var(--trem) / -2);
+  }
+
+  #fumaca circle { fill: var(--fumaca); }
+
+  /* Folha de papel quadriculado com a aba vertical */
+
+  .papel {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid var(--fio);
+    border-radius: 1.75rem;
+    background: var(--cartao);
+  }
+
+  .aba {
+    padding: 0.9rem 1.25rem;
+    border-bottom: 1px solid var(--fio);
+    font-size: 1.1rem;
+  }
+
+  .folha {
+    padding: 1.25rem;
+    background:
+      linear-gradient(var(--quadricula) 1px, transparent 1px) 0 -1px / 28px 28px,
+      linear-gradient(90deg, var(--quadricula) 1px, transparent 1px) -1px 0 / 28px 28px,
+      var(--papel);
+  }
+
+  @media (min-width: 64rem) {
+    .papel { grid-template-columns: 3.5rem 1fr; }
+    .aba { writing-mode: vertical-rl; rotate: 180deg; border: 0; border-left: 1px solid var(--fio); padding: 1.5rem 0; text-align: right; line-height: 3.5rem; }
+    .folha { padding: 2.25rem; }
+  }
+
+  /* Cartões: a cena fica encaixada, como uma tela dentro do cartão. */
+
+  .etapa {
+    border-radius: 1.4rem;
+    background: var(--cartao);
+    padding: 6px;
+    color: var(--tinta);
+    box-shadow: 0 0 0 1px var(--fio), 0 14px 24px -18px rgb(16 32 70 / 0.5);
+  }
+
+  /* A proposta é o destino: o cartão em contraste com os outros. */
+  .etapa-proposta {
+    color-scheme: dark;
+    --cartao: #0a0d14;
+    --papel: #1a2130;
+    --tinta: #ffffff;
+    --suave: #aab5c9;
+    --fio: #2c3548;
+  }
+
+  .cena {
+    display: block;
+    width: 100%;
+    border-radius: 1.05rem;
+  }
+
+  .pintura {
+    fill: #fff;
+    fill-opacity: 0.94;
+    font-stretch: 112%;
+    font-weight: 800;
+  }
+
+  .objeto {
+    transition: transform 220ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .etapa:hover .objeto { transform: translateY(-7px); }
+  }
+
+  .vaga {
+    border-top: 1px solid var(--fio);
+    padding-block: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .vaga:first-child {
+    margin-top: 0.75rem;
+  }
+
+  .vaga-recente {
+    transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  .seletor {
+    position: relative;
+    display: inline-grid;
+    align-items: center;
+  }
+
+  .seletor select {
+    appearance: none;
+    border: 1px solid var(--fio);
+    border-radius: 0.6rem;
+    background: var(--papel);
+    padding: 0.45rem 2.1rem 0.45rem 0.85rem;
+    color: var(--tinta);
+    font-size: 0.95rem;
+    line-height: 1.25;
+  }
+
+  .seletor svg {
+    position: absolute;
+    right: 0.85rem;
+    width: 0.7rem;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--suave);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (max-width: 40rem) {
+    .linha { --trem: 132px; --placa: 190px; --enviado: 20%; --proposta: 80%; height: 250px; }
+    .placa { padding-inline: 0.45rem; font-size: 0.875rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .percurso { transition: none; }
+    .etapa:hover .objeto { transform: none; }
+
+    .vaga-recente {
+      transition: opacity 240ms var(--ease-out);
+
+      @starting-style { transform: none; }
+    }
+  }
 }

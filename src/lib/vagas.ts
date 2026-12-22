@@ -32,3 +32,60 @@ export function taxaDeEntrevista(vagas: Vaga[]): number {
   if (vagas.length === 0) return 0;
   return vagas.filter((v) => v.historico.some((h) => h.etapa === "entrevista")).length / vagas.length;
 }
+
+export type Resumo = ReturnType<typeof resumir>;
+export type Parada = Exclude<Etapa, "recusado">;
+
+export function resumir(vagas: Vaga[]) {
+  const porEtapa: Record<Etapa, number> = { enviado: 0, entrevista: 0, proposta: 0, recusado: 0 };
+  for (const vaga of vagas) porEtapa[vaga.etapa]++;
+  const percurso: Parada[] = ["proposta", "entrevista", "enviado"];
+  return {
+    total: vagas.length,
+    emAndamento: vagas.length - porEtapa.recusado,
+    taxa: taxaDeEntrevista(vagas),
+    porEtapa,
+    /** Etapa da candidatura ativa mais adiantada, ou null se não há nenhuma ativa. */
+    parada: percurso.find((etapa) => porEtapa[etapa] > 0) ?? null,
+  };
+}
+
+export function naEtapaDesde(vaga: Vaga): string {
+  return vaga.historico[vaga.historico.length - 1].em;
+}
+
+/** "21 de dez.", com o ano quando não é o atual. */
+export function diaCurto(iso: string, agora: Date): string {
+  const data = new Date(iso);
+  const ano = data.getFullYear() === agora.getFullYear() ? undefined : "numeric";
+  return data.toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: ano });
+}
+
+/** A vaga que mudou por último, se foi há menos de `janela` milissegundos. */
+export function mudouAgora(vagas: Vaga[], agora: Date, janela = 2000): string | null {
+  const ultima = vagas.reduce<Vaga | null>((a, b) => (a && naEtapaDesde(a) > naEtapaDesde(b) ? a : b), null);
+  return ultima && agora.getTime() - Date.parse(naEtapaDesde(ultima)) < janela ? ultima.id : null;
+}
+
+/**
+ * Um azulejo por candidatura enquanto cabem; acima disso, a proporção de cada etapa.
+ * Etapa com alguma candidatura sempre aparece.
+ */
+export function mosaico(porEtapa: Record<Etapa, number>, casas = 24): (Etapa | null)[] {
+  const total = ETAPAS.reduce((soma, e) => soma + porEtapa[e], 0);
+  if (total <= casas) {
+    const cheias: (Etapa | null)[] = ETAPAS.flatMap((e) => Array<Etapa>(porEtapa[e]).fill(e));
+    return cheias.concat(Array(casas - total).fill(null));
+  }
+  const ideal = (e: Etapa) => (porEtapa[e] / total) * casas;
+  const cota = { ...porEtapa };
+  for (const e of ETAPAS) cota[e] = porEtapa[e] && Math.max(1, Math.round(ideal(e)));
+  for (let sobra; (sobra = casas - ETAPAS.reduce((soma, e) => soma + cota[e], 0)) !== 0; ) {
+    // Ajusta uma casa por vez na etapa mais distante da proporção exata.
+    const passo = Math.sign(sobra);
+    const candidatas = ETAPAS.filter((e) => cota[e] > (passo < 0 ? 1 : 0));
+    const alvo = candidatas.reduce((a, b) => (passo * (ideal(b) - cota[b]) > passo * (ideal(a) - cota[a]) ? b : a));
+    cota[alvo] += passo;
+  }
+  return ETAPAS.flatMap((e) => Array<Etapa>(cota[e]).fill(e));
+}
