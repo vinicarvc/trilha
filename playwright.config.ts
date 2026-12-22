@@ -3,6 +3,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defineConfig } from "@playwright/test";
 
+// Dados descartáveis: a verificação nunca toca em dados.local.json.
+// Os testes herdam a variável e leem o mesmo arquivo que o app.
+process.env.TRILHA_E2E_DADOS ??= join(mkdtempSync(join(tmpdir(), "trilha-e2e-")), "dados.json");
+
 const porta = Number(process.env.PORTA_E2E ?? 3100);
 
 export default defineConfig({
@@ -14,7 +18,6 @@ export default defineConfig({
     command: `npx next start -H 127.0.0.1 -p ${porta}`,
     url: `http://127.0.0.1:${porta}`,
     reuseExistingServer: false,
-    // Dados descartáveis: a verificação nunca toca em dados.local.json.
-    env: { TRILHA_DADOS: join(mkdtempSync(join(tmpdir(), "trilha-e2e-")), "dados.json") },
+    env: { TRILHA_DADOS: process.env.TRILHA_E2E_DADOS },
   },
 });

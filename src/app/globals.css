@@ -5,6 +5,7 @@
   /* Iguais nos dois temas: ficam sempre sobre branco. */
   --tinta-fixa: #1b2430;
   --suave-fixo: #56637a;
+  --aviso: #ffd36b;
 
   --tinta: var(--tinta-fixa);
   --suave: var(--suave-fixo);
@@ -275,7 +276,7 @@
   }
 
   .placa[data-ativa="true"] {
-    background: #ffd36b;
+    background: var(--aviso);
   }
 
   .placa-enviado { left: var(--enviado); }
@@ -395,6 +396,30 @@
       opacity: 0;
       transform: translateY(-8px);
     }
+  }
+
+  /* A mesma cor da estação ativa na linha do trem. */
+  .lembrete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.6rem;
+    margin-top: 0.6rem;
+    border-radius: 0.6rem;
+    background: var(--aviso);
+    padding: 0.6rem 0.75rem;
+    color: var(--tinta-fixa);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .lembrete button {
+    border-radius: 0.4rem;
+    background: var(--tinta-fixa);
+    padding: 0.4rem 0.75rem;
+    color: #fff;
   }
 
   .seletor {

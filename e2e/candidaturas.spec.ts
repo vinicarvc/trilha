@@ -1,26 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { foto, fotoDePerto } from "./foto";
-
-async function adicionar(page: Page, empresa: string, cargo: string) {
-  await page.getByLabel("Empresa").fill(empresa);
-  await page.getByLabel("Cargo").fill(cargo);
-  await page.getByRole("button", { name: "Adicionar" }).click();
-  await expect(page.getByRole("listitem").filter({ hasText: empresa })).toBeVisible();
-}
-
-const etapa = (page: Page, nome: string) => page.getByRole("region", { name: nome });
-const semRolagemLateral = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-
-/** A placa ativa e a locomotiva precisam estar no mesmo lugar, não só no mesmo estado. */
-async function tremChegouEm(page: Page, nome: string) {
-  await expect(page.getByTestId("trem")).toHaveAttribute("data-parada", nome.toLowerCase());
-  await expect.poll(async () => {
-    const placa = await page.locator('.placa[data-ativa="true"]').boundingBox();
-    const trem = await page.locator(".trem-desenho").boundingBox();
-    return placa && trem ? Math.abs(placa.x + placa.width / 2 - (trem.x + trem.width / 2)) : Infinity;
-  }).toBeLessThan(3);
-}
+import { adicionar, etapa, semRolagemLateral, tremChegouEm } from "./passos";
 
 test.describe.configure({ mode: "serial" });
 

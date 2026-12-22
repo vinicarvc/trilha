@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { alterarVagas } from "@/lib/armazenamento";
-import { criarVaga, moverVaga } from "@/lib/vagas";
+import { criarVaga, moverVaga, registrarRetorno } from "@/lib/vagas";
 
 const texto = (dados: FormData, campo: string) => String(dados.get(campo) ?? "");
 
@@ -20,5 +20,10 @@ export async function adicionar(_anterior: string, dados: FormData): Promise<str
 
 export async function mover(id: string, etapa: string): Promise<void> {
   await alterarVagas((vagas) => vagas.map((v) => (v.id === id ? moverVaga(v, etapa) : v)));
+  refresh();
+}
+
+export async function registrar(id: string): Promise<void> {
+  await alterarVagas((vagas) => vagas.map((v) => (v.id === id ? registrarRetorno(v) : v)));
   refresh();
 }
