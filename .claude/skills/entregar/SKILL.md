@@ -9,7 +9,7 @@ Entregue a issue $ARGUMENTS: uma issue, um worktree, um PR.
 
 As skills citadas abaixo como arquivo só podem ser chamadas pela pessoa. Leia o `SKILL.md` e siga o conteúdo.
 
-1. **Issue.** Leia com `gh issue view`. Os critérios de aceite, os textos de tela e os pontos de teste ("seams") precisam estar decididos nela. Se faltar algum, pergunte tudo de uma vez, registre a resposta na issue e só então siga.
+1. **Issue.** Leia com `gh issue view`. Os critérios de aceite, os textos de tela e os pontos de teste ("seams") precisam estar decididos nela. Cada referência visual precisa de um critério próprio, que diga o que a pessoa verá na tela por causa dela. Se faltar algum, pergunte tudo de uma vez, registre a resposta na issue e só então siga.
 2. **Worktree.** `git fetch origin`, depois `git worktree add ../trilha-issue-<n> -b issue-<n> origin/main` e `npm ci` lá dentro. Trabalhe só nele.
 3. **Antes.** Se a tela mudar, `npm run build` e `ISSUE=<n> FASE=antes npm run e2e`.
 4. **Implementar.** Siga `.claude/skills/implement/SKILL.md`, que usa `tdd` e `code-review`. O ponto fixo da revisão é `origin/main`. Os pontos de teste já aprovados na issue contam como confirmados. Se houver animação, carregue `animate` antes e siga `.claude/skills/review-animations/SKILL.md` depois.
