@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { foto } from "./foto";
+import { foto, fotoDePerto } from "./foto";
 
 async function adicionar(page: Page, empresa: string, cargo: string) {
   await page.getByLabel("Empresa").fill(empresa);
@@ -79,6 +79,7 @@ test("quadro cheio, no computador e no celular", async ({ page }) => {
   await expect(page.getByText("Sua candidatura mais adiantada está em proposta.")).toBeVisible();
   await page.mouse.click(5, 5); // tira o foco antes do print
   await foto(page, "candidaturas");
+  await fotoDePerto(page.getByLabel("Etapa de Lumen Energia"), "seletor");
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(22, 29, 48)");
   await foto(page, "escuro");
@@ -89,6 +90,8 @@ test("quadro cheio, no computador e no celular", async ({ page }) => {
   expect(await semRolagemLateral(page)).toBe(true);
   await tremChegouEm(page, "Proposta");
   await foto(page, "celular");
+  await fotoDePerto(page.getByRole("button", { name: "Adicionar" }), "botao-celular");
+  expect(await page.evaluate(() => innerWidth)).toBe(375);
 });
 
 test("com menos movimento, o trem já aparece parado", async ({ page }) => {
