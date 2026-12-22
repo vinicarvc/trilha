@@ -2,8 +2,12 @@
 
 :root {
   color-scheme: light dark;
-  --tinta: #1b2430;
-  --suave: #56637a;
+  /* Iguais nos dois temas: ficam sempre sobre branco. */
+  --tinta-fixa: #1b2430;
+  --suave-fixo: #56637a;
+
+  --tinta: var(--tinta-fixa);
+  --suave: var(--suave-fixo);
   --papel: #f4f7fb;
   --quadricula: #dde6f1;
   --cartao: #ffffff;
@@ -68,8 +72,10 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--latao);
+    /* Escuro, branco, escuro: aparece sobre o céu, as nuvens e o papel. */
+    outline: 3px solid #fff;
     outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--tinta-fixa), 0 0 0 7px var(--tinta-fixa);
   }
 }
 
@@ -98,11 +104,13 @@
   }
 
   .ceu::before {
+    /* Múltiplos de 640 px, para cada ponto do desenho ocupar pixels inteiros. */
+    --nuvens: max(1280px, round(down, 150vw, 640px));
     content: "";
     position: absolute;
     inset: 0 0 60px;
     z-index: -1;
-    background: url("/nuvens.png") right bottom / 1920px 690px repeat-x;
+    background: url("/nuvens.png") right bottom / var(--nuvens) auto repeat-x;
     image-rendering: pixelated;
     filter: var(--brilho-nuvens);
   }
@@ -113,11 +121,11 @@
     border-radius: 0.5rem;
     background: #fff;
     padding: 0.7rem 0.9rem;
-    color: #1b2430;
+    color: var(--tinta-fixa);
   }
 
   .campo::placeholder {
-    color: #56637a;
+    color: var(--suave-fixo);
   }
 
   .botao {
@@ -125,11 +133,6 @@
     background: #c5341f;
     padding: 0.7rem 1.25rem;
     font-weight: 600;
-    transition: transform 160ms var(--ease-out);
-  }
-
-  .botao:active {
-    transform: scale(0.97);
   }
 
   .botao:disabled {
@@ -141,7 +144,7 @@
     gap: 1.25rem;
     border: 1px solid rgb(255 255 255 / 0.35);
     border-radius: 1.25rem;
-    background: rgb(14 38 96 / 0.62);
+    background: rgb(14 38 96 / 0.72);
     padding: 1.5rem;
     backdrop-filter: blur(14px);
   }
@@ -179,6 +182,9 @@
   .linha {
     --trem: 236px;
     --placa: 222px;
+    --enviado: 17%;
+    --entrevista: 50%;
+    --proposta: 83%;
     position: relative;
     height: 290px;
   }
@@ -201,11 +207,11 @@
     position: absolute;
     bottom: var(--placa);
     translate: -50% 0;
-    border: 2px solid #1b2430;
+    border: 2px solid var(--tinta-fixa);
     border-radius: 0.3rem;
     background: #fff;
     padding: 0.15rem 0.7rem;
-    color: #1b2430;
+    color: var(--tinta-fixa);
     font-weight: 600;
   }
 
@@ -216,16 +222,16 @@
     left: calc(50% - 2px);
     width: 4px;
     height: calc(var(--placa) - 128px); /* até o tabuleiro */
-    background: #1b2430;
+    background: var(--tinta-fixa);
   }
 
   .placa[data-ativa="true"] {
     background: #ffd36b;
   }
 
-  .placa-enviado { left: 17%; }
-  .placa-entrevista { left: 50%; }
-  .placa-proposta { left: 83%; }
+  .placa-enviado { left: var(--enviado); }
+  .placa-entrevista { left: var(--entrevista); }
+  .placa-proposta { left: var(--proposta); }
 
   /* O percurso tem a largura da linha, então a porcentagem anda sobre ela. */
   .percurso {
@@ -234,12 +240,12 @@
     left: 0;
     width: 100%;
     transform: translateX(-30%);
-    transition: transform 1400ms var(--ease-in-out);
+    transition: transform 900ms var(--ease-in-out);
   }
 
-  [data-parada="enviado"] .percurso { transform: translateX(17%); }
-  [data-parada="entrevista"] .percurso { transform: translateX(50%); }
-  [data-parada="proposta"] .percurso { transform: translateX(83%); }
+  [data-parada="enviado"] .percurso { transform: translateX(var(--enviado)); }
+  [data-parada="entrevista"] .percurso { transform: translateX(var(--entrevista)); }
+  [data-parada="proposta"] .percurso { transform: translateX(var(--proposta)); }
 
   @starting-style {
     [data-parada] .percurso { transform: translateX(-30%); }
@@ -270,7 +276,7 @@
 
   .cena {
     width: 100%;
-    height: 170px;
+    aspect-ratio: 300 / 170;
     margin-bottom: -0.5rem;
     mask-image: linear-gradient(#000 72%, transparent);
   }
@@ -303,13 +309,8 @@
   }
 
   @media (max-width: 40rem) {
-    .linha { --trem: 132px; --placa: 190px; height: 250px; }
+    .linha { --trem: 132px; --placa: 190px; --enviado: 20%; --proposta: 80%; height: 250px; }
     .placa { padding-inline: 0.45rem; font-size: 0.875rem; }
-    .cena { height: 178px; }
-    .placa-enviado { left: 20%; }
-    .placa-proposta { left: 80%; }
-    [data-parada="enviado"] .percurso { transform: translateX(20%); }
-    [data-parada="proposta"] .percurso { transform: translateX(80%); }
   }
 
   @media (prefers-reduced-motion: reduce) {

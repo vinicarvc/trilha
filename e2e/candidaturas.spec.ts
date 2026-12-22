@@ -12,6 +12,16 @@ const etapa = (page: Page, nome: string) => page.getByRole("region", { name: nom
 const semRolagemLateral = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
+/** A placa ativa e a locomotiva precisam estar no mesmo lugar, não só no mesmo estado. */
+async function tremChegouEm(page: Page, nome: string) {
+  await expect(page.getByTestId("trem")).toHaveAttribute("data-parada", nome.toLowerCase());
+  await expect.poll(async () => {
+    const placa = await page.locator('.placa[data-ativa="true"]').boundingBox();
+    const trem = await page.locator(".trem-desenho").boundingBox();
+    return placa && trem ? Math.abs(placa.x + placa.width / 2 - (trem.x + trem.width / 2)) : Infinity;
+  }).toBeLessThan(3);
+}
+
 test.describe.configure({ mode: "serial" });
 
 test("adicionar uma vaga e levar até a entrevista", async ({ page }) => {
@@ -24,13 +34,23 @@ test("adicionar uma vaga e levar até a entrevista", async ({ page }) => {
   await expect(etapa(page, "Enviado")).toContainText("Acme");
   await expect(etapa(page, "Enviado")).toContainText("Desde");
   await expect(page.getByTestId("taxa")).toHaveText("0%");
-  await expect(page.getByTestId("trem")).toHaveAttribute("data-parada", "enviado");
+  await tremChegouEm(page, "Enviado");
 
   await page.getByLabel("Etapa de Acme").selectOption("entrevista");
   await expect(etapa(page, "Entrevista")).toContainText("Acme");
   await expect(etapa(page, "Enviado")).not.toContainText("Acme");
   await expect(page.getByTestId("taxa")).toHaveText("100%");
-  await expect(page.getByTestId("trem")).toHaveAttribute("data-parada", "entrevista");
+  await expect(page.getByLabel("Etapa de Acme")).toBeFocused();
+  await tremChegouEm(page, "Entrevista");
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect(await semRolagemLateral(page)).toBe(true);
+  // O topo recorta o que sobra, então cada número é conferido contra o cartão.
+  const vazou = await page.locator(".vidro").evaluate((cartao) => {
+    const limite = cartao.getBoundingClientRect().right;
+    return [...cartao.querySelectorAll("*")].some((el) => el.getBoundingClientRect().right > limite || el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0);
+  });
+  expect(vazou).toBe(false);
 
   await page.reload();
   // O Next envia o conteúdo escondido antes de exibi-lo; só vale o que a pessoa vê.
@@ -53,18 +73,20 @@ test("quadro cheio, no computador e no celular", async ({ page }) => {
   await expect(etapa(page, "Recusado")).toContainText("Casa Verde");
   await expect(page.getByTestId("total")).toHaveText("5");
   await expect(page.getByTestId("andamento")).toHaveText("4");
-  await expect(page.getByTestId("trem")).toHaveAttribute("data-parada", "proposta");
-
-  await page.waitForTimeout(1600); // o trem termina de chegar antes do print
+  await tremChegouEm(page, "Proposta");
+  const largura = async (e: string) => (await page.getByTestId(`trecho-${e}`).boundingBox())!.width;
+  expect(await largura("enviado") / await largura("entrevista")).toBeCloseTo(2, 1);
+  await page.mouse.click(5, 5); // tira o foco antes do print
   await foto(page, "candidaturas");
   await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(22, 29, 48)");
   await foto(page, "escuro");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await foto(page, "notebook");
   await page.setViewportSize({ width: 375, height: 812 });
   expect(await semRolagemLateral(page)).toBe(true);
-  await page.emulateMedia({ colorScheme: "light" });
-  // A captura de página inteira repete o topo depois de trocar o tamanho; a janela alta evita isso.
-  const altura = await page.evaluate(() => document.documentElement.scrollHeight);
-  await page.setViewportSize({ width: 375, height: altura });
+  await tremChegouEm(page, "Proposta");
   await foto(page, "celular");
 });
 

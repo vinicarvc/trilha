@@ -22,8 +22,7 @@ function nuvem(cx, base, largura, altura, n) {
 nuvem(505, 236, 330, 150, 90);
 nuvem(235, 240, 300, 70, 60);
 nuvem(40, 238, 220, 92, 50);
-nuvem(330, 62, 84, 18, 14);
-nuvem(110, 96, 60, 12, 10);
+nuvem(430, 60, 84, 18, 14);
 
 const pixels = Buffer.alloc((L * 4 + 1) * A);
 for (let y = 0; y < A; y++) {

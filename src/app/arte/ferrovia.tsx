@@ -7,7 +7,7 @@ export function Trem() {
           <circle cx="1" cy="1" r="1.15" /><circle cx="3" cy="3" r="1.15" />
         </pattern>
       </defs>
-      <g fill="url(#fumaca)" className="fumaca">
+      <g fill="url(#fumaca)">
         <circle cx="186" cy="17" r="8" /><circle cx="172" cy="12" r="11" /><circle cx="150" cy="13" r="9" /><circle cx="131" cy="9" r="6" />
       </g>
       <g stroke="var(--tinta-arte)" strokeWidth="2" strokeLinejoin="round">

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { criarVaga, moverVaga, naEtapaDesde, resumir, taxaDeEntrevista } from "../src/lib/vagas.ts";
+import { criarVaga, diaCurto, moverVaga, mudouAgora, naEtapaDesde, resumir, taxaDeEntrevista } from "../src/lib/vagas.ts";
 import { alterarVagas, lerVagas } from "../src/lib/armazenamento.ts";
 
 const nova = () => criarVaga("Acme", "Dev");
@@ -50,6 +50,21 @@ test("o trem para na candidatura ativa mais adiantada", () => {
 test("sabe desde quando a vaga está na etapa atual", () => {
   const vaga = criarVaga("Acme", "Dev", new Date("2026-12-01T12:00:00Z"));
   assert.equal(naEtapaDesde(moverVaga(vaga, "entrevista", new Date("2026-12-10T12:00:00Z"))), "2026-12-10T12:00:00.000Z");
+});
+
+test("a data mostra o ano só quando não é o atual", () => {
+  const agora = new Date("2026-12-21T12:00:00Z");
+  assert.equal(diaCurto("2026-12-10T12:00:00Z", agora), "10 de dez.");
+  assert.match(diaCurto("2025-12-10T12:00:00Z", agora), /10 de dez\. de 2025/);
+});
+
+test("destaca a última vaga que mudou, e só por um instante", () => {
+  const a = criarVaga("A", "Dev", new Date("2026-12-21T12:00:00Z"));
+  const b = criarVaga("B", "Dev", new Date("2026-12-21T12:00:01Z"));
+  assert.equal(mudouAgora([a, b], new Date("2026-12-21T12:00:01.500Z")), b.id);
+  assert.equal(mudouAgora([b, a], new Date("2026-12-21T12:00:01.500Z")), b.id);
+  assert.equal(mudouAgora([a, b], new Date("2026-12-21T12:00:10Z")), null);
+  assert.equal(mudouAgora([], new Date()), null);
 });
 
 test("gravações simultâneas não se perdem", async () => {

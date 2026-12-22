@@ -125,7 +125,7 @@ const CENAS: Record<Etapa, ReactNode> = {
 
 export function Cena({ etapa }: { etapa: Etapa }) {
   return (
-    <svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" className="cena" aria-hidden="true">
+    <svg viewBox="0 0 300 170" className="cena" aria-hidden="true">
       <rect width="300" height="170" fill="var(--grama)" />
       <path d={TUFOS} stroke="var(--tufo)" strokeWidth="1.300" fill="none" />
       <g stroke="var(--tinta-arte)" strokeWidth="1.300" strokeLinejoin="round">{CENAS[etapa]}</g>

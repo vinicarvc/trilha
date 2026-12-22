@@ -1,13 +1,11 @@
-import { ETAPAS, naEtapaDesde, type Vaga } from "@/lib/vagas";
+import { diaCurto, ETAPAS, naEtapaDesde, type Vaga } from "@/lib/vagas";
 import { Cena } from "./arte/cenas";
 import { NOMES } from "./nomes";
 import { SeletorEtapa } from "./seletor-etapa";
 
-const dia = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" });
-
-export function Quadro({ vagas, recente }: { vagas: Vaga[]; recente: string | null }) {
+export function Quadro({ vagas, agora, recente }: { vagas: Vaga[]; agora: Date; recente: string | null }) {
   return (
-    <div className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid items-start gap-5 min-[520px]:grid-cols-2 lg:grid-cols-4">
       {ETAPAS.map((etapa) => {
         const daqui = vagas.filter((v) => v.etapa === etapa);
         return (
@@ -22,7 +20,7 @@ export function Quadro({ vagas, recente }: { vagas: Vaga[]; recente: string | nu
                   <p>{vaga.cargo}</p>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm text-suave">
-                      Desde <time dateTime={naEtapaDesde(vaga)}>{dia.format(new Date(naEtapaDesde(vaga)))}</time>
+                      Desde <time dateTime={naEtapaDesde(vaga)}>{diaCurto(naEtapaDesde(vaga), agora)}</time>
                     </span>
                     <SeletorEtapa vaga={vaga} />
                   </div>

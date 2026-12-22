@@ -33,6 +33,7 @@ export function taxaDeEntrevista(vagas: Vaga[]): number {
   return vagas.filter((v) => v.historico.some((h) => h.etapa === "entrevista")).length / vagas.length;
 }
 
+export type Resumo = ReturnType<typeof resumir>;
 export type Parada = Exclude<Etapa, "recusado">;
 
 export function resumir(vagas: Vaga[]) {
@@ -42,6 +43,7 @@ export function resumir(vagas: Vaga[]) {
   return {
     total: vagas.length,
     emAndamento: vagas.length - porEtapa.recusado,
+    taxa: taxaDeEntrevista(vagas),
     porEtapa,
     /** Etapa da candidatura ativa mais adiantada, ou null se não há nenhuma ativa. */
     parada: percurso.find((etapa) => porEtapa[etapa] > 0) ?? null,
@@ -50,4 +52,17 @@ export function resumir(vagas: Vaga[]) {
 
 export function naEtapaDesde(vaga: Vaga): string {
   return vaga.historico[vaga.historico.length - 1].em;
+}
+
+/** "21 de dez.", com o ano quando não é o atual. */
+export function diaCurto(iso: string, agora: Date): string {
+  const data = new Date(iso);
+  const ano = data.getFullYear() === agora.getFullYear() ? undefined : "numeric";
+  return data.toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: ano });
+}
+
+/** A vaga que mudou por último, se foi há menos de `janela` milissegundos. */
+export function mudouAgora(vagas: Vaga[], agora: Date, janela = 2000): string | null {
+  const ultima = vagas.reduce<Vaga | null>((a, b) => (a && naEtapaDesde(a) > naEtapaDesde(b) ? a : b), null);
+  return ultima && agora.getTime() - Date.parse(naEtapaDesde(ultima)) < janela ? ultima.id : null;
 }
